@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useUserData } from "../context/UserContext";
+import { GoogleLogin } from "@react-oauth/google";
 
 const Login = () => {
   const [email, setEmail] = useState("");
@@ -8,7 +9,7 @@ const Login = () => {
 
   const navigate = useNavigate();
 
-  const { loginUser, btnLoading } = useUserData();
+  const { loginUser, googleLoginUser, btnLoading } = useUserData();
 
   async function submitHandler(e: any) {
     e.preventDefault();
@@ -53,6 +54,22 @@ const Login = () => {
             {btnLoading ? "Please Wait..." : "Login"}
           </button>
         </form>
+
+        <div className="flex items-center my-4">
+          <div className="flex-1 border-t border-gray-700"></div>
+          <span className="px-3 text-sm text-gray-400">or</span>
+          <div className="flex-1 border-t border-gray-700"></div>
+        </div>
+
+        <div className="flex justify-center">
+          <GoogleLogin
+            theme="filled_black"
+            onSuccess={(res) => {
+              if (res.credential) googleLoginUser(res.credential, navigate);
+            }}
+            onError={() => console.log("Google Login Failed")}
+          />
+        </div>
 
         <div className="text-center mt-6">
           <Link

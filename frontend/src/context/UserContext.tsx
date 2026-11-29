@@ -8,7 +8,7 @@ import React, {
 } from "react";
 import toast, { Toaster } from "react-hot-toast";
 
-const server = "http://13.235.70.183:5000";
+const server = "http://localhost:5000";
 
 export interface User {
   _id: string;
@@ -32,6 +32,10 @@ interface UserContextType {
     name: string,
     email: string,
     password: string,
+    navigate: (path: string) => void
+  ) => Promise<void>;
+  googleLoginUser: (
+    credential: string,
     navigate: (path: string) => void
   ) => Promise<void>;
   addToPlaylist: (id: string) => void;
@@ -100,6 +104,29 @@ export const UserProvider: React.FC<UserProviderProps> = ({ children }) => {
     }
   }
 
+  async function googleLoginUser(
+    credential: string,
+    navigate: (path: string) => void
+  ) {
+    setBtnLoading(true);
+    try {
+      const { data } = await axios.post(`${server}/api/v1/user/google`, {
+        credential,
+      });
+
+      toast.success(data.message);
+      localStorage.setItem("token", data.token);
+      setUser(data.user);
+      setIsAuth(true);
+      setBtnLoading(false);
+      navigate("/");
+    } catch (error: any) {
+      toast.error(error.response?.data?.message || "An error occured");
+      setBtnLoading(false);
+    }
+  }
+
+
   async function fetchUser() {
     try {
       const { data } = await axios.get(`${server}/api/v1/user/me`, {
@@ -156,6 +183,7 @@ export const UserProvider: React.FC<UserProviderProps> = ({ children }) => {
         btnLoading,
         loginUser,
         registerUser,
+        googleLoginUser,
         logoutUser,
         addToPlaylist,
       }}

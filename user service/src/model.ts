@@ -6,6 +6,8 @@ export interface IUser extends Document {
   password: string;
   role: string;
   playlist: string[];
+  authProvider: string;
+  googleId?: string;
 }
 
 const schema: Schema<IUser> = new Schema(
@@ -21,7 +23,17 @@ const schema: Schema<IUser> = new Schema(
     },
     password: {
       type: String,
-      required: true,
+      required: function (this: IUser) {
+        return this.authProvider !== "google";
+      },
+    },
+    authProvider: {
+      type: String,
+      enum: ["local", "google"],
+      default: "local",
+    },
+    googleId: {
+      type: String,
     },
     role: {
       type: String,
